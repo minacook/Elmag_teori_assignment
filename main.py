@@ -1,16 +1,30 @@
-# This is a sample Python script.
+from scipy.integrate import simpson
+import numpy as np
+import matplotlib.pyplot as plt
 
-# Press ⌃R to execute it or replace it with your code.
-# Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
+def V0(x):
+    return np.sin(np.pi * x)
 
+def calculating_potential(V0,L, N,M=1000):
+    xi = np.linspace(0, 1, M)
+    eta = np.linspace(0, 1, M)
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press ⌘F8 to toggle the breakpoint.
+    XI, ETA = np.meshgrid(xi, eta)
+    U = np.zeros_like(XI)
 
+    U0_vals = V0(xi*L)
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
+    for n in range(1,N+1):
+        b = 2.0*simpson(U0_vals*np.sin(n*np.pi*xi), x=xi)
+        U += (b/np.sinh(n*np.pi))*np.sin(n*np.pi*XI)*np.sinh(n*np.pi*ETA)
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+    return xi, eta, U
+
+def plot_potential(xi, eta, U):
+
+    im = plt.pcolormesh(xi, eta, U, cmap='magma', shading='auto')
+    plt.colorbar(im)
+    plt.xlabel(r'$\xi$')
+    plt.ylabel(r'$\eta$')
+    plt.show()
+
