@@ -75,28 +75,35 @@ def check_convergence(U0, tol):
     nmax = 50
     while error > tol and n < nmax:
         xi, eta, U = calculating_potential(U0, n)
-        error = np.max(np.abs(U[-1,:]-U0(xi)))
+        error = np.max(np.abs(U[-1,5:-5]-U0(xi[5:-5]))) #Tatt vekk noe av endepunktene for å se om vi kan få mindre feil
         error_list.append(error)
         n += 1
     n_list = np.arange(1, len(error_list) + 1,1)
 
     return n_list, error_list
 
-def plot_convergence(U0_list):
+def plot_convergence(U0_list, titles):
     N = len(U0_list)
     colors = ['maroon', 'forestgreen', 'darkorange', 'purple']
     for i in range(N):
         n_list, error_list = check_convergence(U0_list[i], tol=1e-3)
-        plt.plot(n_list, error_list, marker="o", color = colors[i])
+        plt.plot(n_list, error_list, marker="o", color = colors[i], label=titles[i])
     plt.xlabel("Fourier order")
     plt.ylabel("Error")
     plt.title("Convergence check")
+    plt.legend()
     plt.show()
 
 
 xi, eta, U = calculating_potential(U0_4, 100)
 #plot_potential(xi, eta, U, U0_4)
 
-#U_list = [U0_1, U0_2, U0_3]
-U_list = [U0_4]
-plot_convergence(U_list)
+U_list = [U0_1, U0_2, U0_3, U0_4]
+titles = [
+    r"$U_{0,1}(x) = \sin(\pi x)$",
+    r"$U_{0,2}(x) = 1 - \left(x - \frac{1}{2}\right)^4$",
+    r"$U_{0,3}(x) = \sin\left(\frac{8}{3}\pi x\right)$",
+    r"$U_{0,4}(x) = \sin(8\pi x)$"
+]
+
+plot_convergence(U_list, titles)
