@@ -72,10 +72,10 @@ def check_convergence(U0, tol):
     n = 1
     error = tol + 1
     error_list = []
-    nmax = 50
+    nmax = 500
     while error > tol and n < nmax:
         xi, eta, U = calculating_potential(U0, n)
-        error = np.max(np.abs(U[-1,5:-5]-U0(xi[5:-5]))) #Tatt vekk noe av endepunktene for å se om vi kan få mindre feil
+        error = np.max(np.abs(U[-1,10:-10]-U0(xi[10:-10]))) #Tatt vekk noe av endepunktene for å se om vi kan få mindre feil
         error_list.append(error)
         n += 1
     n_list = np.arange(1, len(error_list) + 1,1)
@@ -87,7 +87,7 @@ def plot_convergence(U0_list, titles):
     colors = ['maroon', 'forestgreen', 'darkorange', 'purple']
     for i in range(N):
         n_list, error_list = check_convergence(U0_list[i], tol=1e-3)
-        plt.plot(n_list, error_list, marker="o", color = colors[i], label=titles[i])
+        plt.plot(n_list, error_list, color = colors[i], label=titles[i])
     plt.xlabel("Fourier order")
     plt.ylabel("Error")
     plt.title("Convergence check")
