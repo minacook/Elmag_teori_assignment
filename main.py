@@ -72,7 +72,7 @@ def check_convergence(U0, tol):
     n = 1
     error = tol + 1
     error_list = []
-    nmax = 50
+    nmax = 150
     while error > tol and n < nmax:
         xi, eta, U = calculating_potential(U0, n)
         error = np.max(np.abs(U[-1,:]-U0(xi)))
@@ -80,14 +80,17 @@ def check_convergence(U0, tol):
         n += 1
     n_list = np.arange(1, len(error_list) + 1,1)
 
+    print(f'n = {n} for {U0}')
+
     return n_list, error_list
 
 def plot_convergence(U0_list):
     N = len(U0_list)
-    colors = ['maroon', 'forestgreen', 'darkorange', 'purple']
+    colors = ['skyblue', 'forestgreen', 'sandybrown', 'tomato', 'cornflowerblue']
     for i in range(N):
         n_list, error_list = check_convergence(U0_list[i], tol=1e-3)
-        plt.plot(n_list, error_list, marker="o", color = colors[i])
+        plt.plot(n_list, error_list, color = colors[i])
+        plt.scatter(n_list[-1], error_list[-1], marker='o', s=10, color='midnightblue')
     plt.xlabel("Fourier order")
     plt.ylabel("Error")
     plt.title("Convergence check")
@@ -97,6 +100,17 @@ def plot_convergence(U0_list):
 xi, eta, U = calculating_potential(U0_4, 100)
 #plot_potential(xi, eta, U, U0_4)
 
-#U_list = [U0_1, U0_2, U0_3]
-U_list = [U0_4]
+U_list = [U0_1, U0_2, U0_3, U0_4]
+#U_list = [U0_4]
 plot_convergence(U_list)
+
+def plot_electrical_field(xi, eta, U):
+    XI, ETA = np.meshgrid(xi, eta)
+    Uy_grad, Ux_grad = np.gradient(U, xi, eta)
+    Ey, Ex = -Uy_grad, -Ux_grad
+    plt.contour(U, XI, ETA)
+    plt.quiver(XI, ETA, Ey, Ex)
+    plt.grid(alpha=0.3)
+    plt.show()
+
+#plot_electrical_field(xi, eta, U)
